@@ -42,7 +42,7 @@ public final class EventEffects {
 
     public static boolean trigger(String eventId, ServerPlayer player) {
         return switch (eventId) {
-            case "observer" -> spawnObserver(player);
+            case "the_observer", "observer" -> spawnObserver(player);
             case "wrong_sign" -> placeWrongSign(player);
             case "footsteps" -> startFootsteps(player);
             default -> false;

@@ -46,11 +46,9 @@ public final class TestCommands {
                                 .then(Commands.literal("internal")
                                         .then(Commands.argument("event", StringArgumentType.word())
                                                 .suggests((context, builder) -> {
-                                                    builder.suggest("observer");
-                                                    builder.suggest("wrong_sign");
-                                                    builder.suggest("familiar_structure");
-                                                    builder.suggest("footsteps");
-                                                    builder.suggest("follower");
+                                                    for (EventDefinition definition : EventRegistry.all()) {
+                                                        builder.suggest(definition.id());
+                                                    }
                                                     return builder.buildFuture();
                                                 })
                                                 .executes(context -> triggerInternal(
@@ -105,7 +103,7 @@ public final class TestCommands {
         source.sendSuccess(() -> Component.literal("Rarity weight: " + definition.rarityWeight()), false);
         source.sendSuccess(() -> Component.literal("Cooldown: " + definition.cooldownTicks() + " ticks"), false);
         source.sendSuccess(() -> Component.literal("Description: " + definition.description()), false);
-        source.sendSuccess(() -> Component.literal("Implementation: " + (List.of("observer", "wrong_sign", "footsteps").contains(definition.id()) ? "implemented" : "planned for a later phase")), false);
+        source.sendSuccess(() -> Component.literal("Implementation: " + (List.of("the_observer", "wrong_sign", "footsteps").contains(definition.id()) ? "implemented" : "planned for a later phase")), false);
         return 1;
     }
 
@@ -121,6 +119,10 @@ public final class TestCommands {
             return 0;
         }
 
+        if (!List.of("the_observer", "wrong_sign", "footsteps").contains(definition.id())) {
+            source.sendFailure(Component.literal(definition.displayName() + " belongs to a later development phase."));
+            return 0;
+        }
         if (!EventEffects.trigger(definition.id(), player)) {
             source.sendFailure(Component.literal("The event could not be created here. Try a more open area."));
             return 0;
@@ -146,7 +148,7 @@ public final class TestCommands {
 
     private static int detectionNotReady(net.minecraft.commands.CommandSourceStack source, String feature) {
         source.sendSuccess(() -> Component.literal(
-                feature + " is not implemented yet. Current placement samples are being collected for future detection."
+                feature + " is planned for Phase 5. Placement samples are being collected for future detection."
         ), false);
         return 1;
     }

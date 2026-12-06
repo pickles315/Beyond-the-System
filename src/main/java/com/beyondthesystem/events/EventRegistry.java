@@ -20,7 +20,7 @@ public final class EventRegistry {
         Map<String, EventDefinition> definitions = new LinkedHashMap<>();
 
         register(definitions, new EventDefinition(
-                "observer", "The Observer", EventCategory.INTERNAL,
+                "the_observer", "The Observer", EventCategory.INTERNAL,
                 24_000, 1, "A distant, motionless figure that watches the player."
         ));
         register(definitions, new EventDefinition(
