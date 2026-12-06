@@ -10,11 +10,8 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LightningBolt;
-import net.minecraft.world.entity.decoration.ArmorStand;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.DyedItemColor;
+import com.beyondthesystem.entity.ModEntities;
+import com.beyondthesystem.entity.ObserverEntity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SignBlock;
 import net.minecraft.world.level.block.StandingSignBlock;
@@ -34,7 +31,6 @@ import java.util.UUID;
  * Effects are non-damaging and never replace player-placed blocks.
  */
 public final class EventEffects {
-    private static final String OBSERVER_TAG = "beyondthesystem_observer";
     private static final Map<UUID, FootstepSequence> FOOTSTEPS = new HashMap<>();
 
     private EventEffects() {
@@ -65,19 +61,10 @@ public final class EventEffects {
             return false;
         }
 
-        ArmorStand figure = new ArmorStand(level, ground.getX() + 0.5, ground.getY(), ground.getZ() + 0.5);
-        figure.addTag(OBSERVER_TAG);
-        figure.setNoGravity(true);
-        figure.setInvulnerable(true);
-        figure.setSilent(true);
-        figure.setShowArms(true);
-        figure.setNoBasePlate(true);
-        figure.setCustomNameVisible(false);
-        figure.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, dyedLeather(Items.LEATHER_HELMET));
-        figure.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, dyedLeather(Items.LEATHER_CHESTPLATE));
-        figure.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS, dyedLeather(Items.LEATHER_LEGGINGS));
-        figure.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET, dyedLeather(Items.LEATHER_BOOTS));
-        figure.setYRot((float) (random.nextDouble() * 360.0));
+        ObserverEntity figure = ModEntities.OBSERVER.get().create(level);
+        if (figure == null) return false;
+        figure.moveTo(ground.getX()+0.5,ground.getY(),ground.getZ()+0.5,(float)(random.nextDouble()*360.0),0.0F);
+        figure.setNoGravity(true); figure.setInvulnerable(true); figure.setSilent(true); figure.setNoSave(true);
         return level.addFreshEntity(figure);
     }
 
@@ -85,9 +72,8 @@ public final class EventEffects {
         Set<UUID> checked = new HashSet<>();
         for (ServerLevel level : server.getAllLevels()) {
             for (ServerPlayer nearbyPlayer : level.players()) {
-                for (ArmorStand figure : level.getEntitiesOfClass(ArmorStand.class,
-                        nearbyPlayer.getBoundingBox().inflate(80.0, 40.0, 80.0),
-                        entity -> entity.getTags().contains(OBSERVER_TAG))) {
+                for (ObserverEntity figure : level.getEntitiesOfClass(ObserverEntity.class,
+                        nearbyPlayer.getBoundingBox().inflate(80.0, 40.0, 80.0))) {
                     if (!checked.add(figure.getUUID())) {
                         continue;
                     }
@@ -111,7 +97,7 @@ public final class EventEffects {
         }
     }
 
-    private static void createHarmlessLightning(ServerLevel level, ArmorStand figure) {
+    private static void createHarmlessLightning(ServerLevel level, ObserverEntity figure) {
         LightningBolt lightning = EntityType.LIGHTNING_BOLT.create(level);
         if (lightning != null) {
             lightning.setVisualOnly(true);
@@ -121,13 +107,6 @@ public final class EventEffects {
             level.sendParticles(ParticleTypes.FLASH, figure.getX(), figure.getY() + 1.0,
                     figure.getZ(), 1, 0, 0, 0, 0);
         }
-    }
-
-    private static ItemStack dyedLeather(Item item) {
-        ItemStack stack = new ItemStack(item);
-        stack.set(net.minecraft.core.component.DataComponents.DYED_COLOR,
-                new DyedItemColor(0x080808, false));
-        return stack;
     }
 
     private static boolean placeWrongSign(ServerPlayer player) {
