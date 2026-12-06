@@ -3,16 +3,18 @@ package com.beyondthesystem.events;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.Rotation;
+
 import net.minecraft.world.level.block.SignBlock;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -54,6 +56,7 @@ public final class EventEffects {
         }
 
         ArmorStand figure = new ArmorStand(level, ground.getX() + 0.5, ground.getY(), ground.getZ() + 0.5);
+        figure.addTag("beyondthesystem_observer");
         figure.setNoGravity(true);
         figure.setInvulnerable(true);
         figure.setSilent(true);
@@ -72,6 +75,33 @@ public final class EventEffects {
         figure.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET, boots);
         figure.setYRot((float) (random.nextDouble() * 360.0));
         return level.addFreshEntity(figure);
+    }
+
+
+    public static void tickObservers(MinecraftServer server) {
+        for (ServerLevel level : server.getAllLevels()) {
+            for (ArmorStand figure : level.getEntitiesOfClass(ArmorStand.class,
+                    new net.minecraft.world.phys.AABB(
+                            level.getWorldBorder().getMinX(), level.getMinBuildHeight(), level.getWorldBorder().getMinZ(),
+                            level.getWorldBorder().getMaxX(), level.getMaxBuildHeight(), level.getWorldBorder().getMaxZ()
+                    ), entity -> entity.getTags().contains("beyondthesystem_observer"))) {
+                boolean noticed = false;
+                for (ServerPlayer player : level.getPlayers(p -> p.distanceToSqr(figure) <= 70.0 * 70.0)) {
+                    Vec3 direction = figure.position().add(0, 1.0, 0).subtract(player.getEyePosition()).normalize();
+                    if (player.hasLineOfSight(figure) && player.getLookAngle().dot(direction) > 0.985) {
+                        noticed = true;
+                        break;
+                    }
+                }
+                if (noticed || figure.tickCount > 1200) {
+                    if (noticed) {
+                        level.sendParticles(ParticleTypes.FLASH, figure.getX(), figure.getY() + 1.0,
+                                figure.getZ(), 1, 0, 0, 0, 0);
+                    }
+                    figure.discard();
+                }
+            }
+        }
     }
 
     private static ItemStack dyedLeather(net.minecraft.world.item.Item item) {
