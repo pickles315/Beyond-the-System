@@ -79,26 +79,30 @@ public final class EventEffects {
 
 
     public static void tickObservers(MinecraftServer server) {
+        java.util.Set<java.util.UUID> checked = new java.util.HashSet<>();
         for (ServerLevel level : server.getAllLevels()) {
-            for (ArmorStand figure : level.getEntitiesOfClass(ArmorStand.class,
-                    new net.minecraft.world.phys.AABB(
-                            level.getWorldBorder().getMinX(), level.getMinBuildHeight(), level.getWorldBorder().getMinZ(),
-                            level.getWorldBorder().getMaxX(), level.getMaxBuildHeight(), level.getWorldBorder().getMaxZ()
-                    ), entity -> entity.getTags().contains("beyondthesystem_observer"))) {
-                boolean noticed = false;
-                for (ServerPlayer player : level.getPlayers(p -> p.distanceToSqr(figure) <= 70.0 * 70.0)) {
-                    Vec3 direction = figure.position().add(0, 1.0, 0).subtract(player.getEyePosition()).normalize();
-                    if (player.hasLineOfSight(figure) && player.getLookAngle().dot(direction) > 0.985) {
-                        noticed = true;
-                        break;
+            for (ServerPlayer nearbyPlayer : level.players()) {
+                for (ArmorStand figure : level.getEntitiesOfClass(ArmorStand.class,
+                        nearbyPlayer.getBoundingBox().inflate(80.0, 40.0, 80.0),
+                        entity -> entity.getTags().contains("beyondthesystem_observer"))) {
+                    if (!checked.add(figure.getUUID())) {
+                        continue;
                     }
-                }
-                if (noticed || figure.tickCount > 1200) {
-                    if (noticed) {
-                        level.sendParticles(ParticleTypes.FLASH, figure.getX(), figure.getY() + 1.0,
-                                figure.getZ(), 1, 0, 0, 0, 0);
+                    boolean noticed = false;
+                    for (ServerPlayer player : level.getPlayers(p -> p.distanceToSqr(figure) <= 70.0 * 70.0)) {
+                        Vec3 direction = figure.position().add(0, 1.0, 0).subtract(player.getEyePosition()).normalize();
+                        if (player.hasLineOfSight(figure) && player.getLookAngle().dot(direction) > 0.985) {
+                            noticed = true;
+                            break;
+                        }
                     }
-                    figure.discard();
+                    if (noticed || figure.tickCount > 1200) {
+                        if (noticed) {
+                            level.sendParticles(ParticleTypes.FLASH, figure.getX(), figure.getY() + 1.0,
+                                    figure.getZ(), 1, 0, 0, 0, 0);
+                        }
+                        figure.discard();
+                    }
                 }
             }
         }
