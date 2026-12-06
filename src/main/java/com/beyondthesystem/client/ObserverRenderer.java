@@ -16,7 +16,7 @@ public final class ObserverRenderer extends EntityRenderer<ObserverEntity> {
         poseStack.pushPose();
         VertexConsumer consumer=buffer.getBuffer(RenderType.entityCutoutNoCull(getTextureLocation(entity)));
         model.setupAnim(entity,0,0,entity.tickCount+partialTick,0,0);
-        model.renderToBuffer(poseStack,consumer,packedLight,OverlayTexture.NO_OVERLAY,0,0,0,1);
+        model.renderToBuffer(poseStack,consumer,packedLight,OverlayTexture.NO_OVERLAY,0xFFFFFFFF);
         poseStack.popPose();
         super.render(entity,yaw,partialTick,poseStack,buffer,packedLight);
     }
