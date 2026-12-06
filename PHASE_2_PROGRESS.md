@@ -10,7 +10,7 @@
 - [x] Add persistent visited-chunk tracking.
 - [x] Add bounded player-placed-block samples for future world awareness.
 - [x] Attach persistent world memory to Overworld SavedData.
-- [ ] Run the Gradle build and resolve any compilation issues.
+- [x] Run the Gradle build successfully in GitHub Actions (Java 21).
 - [ ] Verify persistence by restarting a test world.
 - [ ] Verify that multiple dimensions share the same world memory.
 
