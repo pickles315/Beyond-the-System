@@ -105,7 +105,7 @@ public final class TestCommands {
         source.sendSuccess(() -> Component.literal("Rarity weight: " + definition.rarityWeight()), false);
         source.sendSuccess(() -> Component.literal("Cooldown: " + definition.cooldownTicks() + " ticks"), false);
         source.sendSuccess(() -> Component.literal("Description: " + definition.description()), false);
-        source.sendSuccess(() -> Component.literal("Implementation: " + (List.of("observer", "wrong_sign", "footsteps").contains(definition.id()) ? "implemented" : "planned for a later phase")"), false);
+        source.sendSuccess(() -> Component.literal("Implementation: " + (List.of("observer", "wrong_sign", "footsteps").contains(definition.id()) ? "implemented" : "planned for a later phase")), false);
         return 1;
     }
 
