@@ -119,6 +119,19 @@ public final class WorldMemory extends SavedData {
         return placedBlockSamples.size();
     }
 
+    public int getRememberedPlayerCount() {
+        return (int) playerPlaytimeTicks.keySet().stream().distinct().count();
+    }
+
+    public void clearAllMemory() {
+        eventHistory.clear();
+        placedBlockSamples.clear();
+        visitedChunks.clear();
+        placedBlockCounts.clear();
+        playerPlaytimeTicks.clear();
+        setDirty();
+    }
+
     public List<CompoundTag> getRecentEventHistory() {
         return eventHistory.stream().map(CompoundTag::copy).toList();
     }
