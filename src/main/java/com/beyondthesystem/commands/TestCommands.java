@@ -3,6 +3,7 @@ package com.beyondthesystem.commands;
 import com.beyondthesystem.BeyondTheSystem;
 import com.beyondthesystem.data.WorldMemory;
 import com.beyondthesystem.events.EventDefinition;
+import com.beyondthesystem.events.EventEffects;
 import com.beyondthesystem.events.EventManager;
 import com.beyondthesystem.events.EventRegistry;
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -14,6 +15,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 import java.util.Locale;
+import java.util.List;
 
 @EventBusSubscriber(modid = BeyondTheSystem.MOD_ID)
 public final class TestCommands {
@@ -103,7 +105,7 @@ public final class TestCommands {
         source.sendSuccess(() -> Component.literal("Rarity weight: " + definition.rarityWeight()), false);
         source.sendSuccess(() -> Component.literal("Cooldown: " + definition.cooldownTicks() + " ticks"), false);
         source.sendSuccess(() -> Component.literal("Description: " + definition.description()), false);
-        source.sendSuccess(() -> Component.literal("Implementation: registered; event behavior is not implemented yet."), false);
+        source.sendSuccess(() -> Component.literal("Implementation: " + (List.of("observer", "wrong_sign", "footsteps").contains(definition.id()) ? "implemented" : "planned for a later phase")"), false);
         return 1;
     }
 
@@ -119,15 +121,18 @@ public final class TestCommands {
             return 0;
         }
 
+        if (!EventEffects.trigger(definition.id(), player)) {
+            source.sendFailure(Component.literal("The event could not be created here. Try a more open area."));
+            return 0;
+        }
         boolean accepted = EventManager.get(player.serverLevel().getServer()).forceTrigger(definition.id(), player, false);
         if (!accepted) {
-            source.sendFailure(Component.literal("The event could not be test-triggered."));
+            source.sendFailure(Component.literal("The event effect occurred, but its test request could not be recorded."));
             return 0;
         }
 
         source.sendSuccess(() -> Component.literal(
-                "Test request accepted for " + definition.displayName()
-                        + ". Cooldowns and event history were not changed. Event effects are coming in a later phase."
+                definition.displayName() + " test effect created. Cooldowns and event history were not changed."
         ), false);
         return 1;
     }
