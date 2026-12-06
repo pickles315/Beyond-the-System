@@ -39,3 +39,16 @@ See [ROADMAP.md](ROADMAP.md) for the project plan and design requirements.
 ## Project status
 
 Phase 1 — Project Setup.
+
+## Automated builds and releases
+
+Every push to `main` and every pull request targeting `main` runs the build workflow. The compiled JAR is uploaded as a workflow artifact.
+
+To publish a versioned GitHub Release, create and push a version tag, for example:
+
+```powershell
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+The release workflow builds using the tag as the mod version and attaches the resulting JAR to the GitHub Release.
