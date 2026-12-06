@@ -1,0 +1,16 @@
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+.run/
+.vscode/
+.DS_Store
+Thumbs.db
+run/
+run-data/
+repo/
+src/generated/**/.cache/
