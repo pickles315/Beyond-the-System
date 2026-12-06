@@ -13,9 +13,8 @@ import java.util.UUID;
 import java.util.WeakHashMap;
 
 /**
- * Runtime event coordinator. It owns cooldown decisions and forwards
- * successful event records to persistent world memory. Event effects are
- * deliberately implemented by separate event classes in later phases.
+ * Runtime event coordinator. It owns rarity/cooldown decisions and forwards
+ * successful natural encounters to persistent world memory.
  */
 public final class EventManager {
     private static final Map<MinecraftServer, EventManager> INSTANCES = new WeakHashMap<>();
@@ -35,6 +34,7 @@ public final class EventManager {
     public void tick(MinecraftServer server) {
         serverTick++;
         EventEffects.tickObservers(server);
+        EventEffects.tickFootsteps(server);
         WorldMemory memory = WorldMemory.get(server);
 
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
@@ -47,7 +47,8 @@ public final class EventManager {
             if (player.tickCount % 1200 == 0
                     && player.gameMode.getGameModeForPlayer() == net.minecraft.world.level.GameType.SURVIVAL
                     && server.overworld().random.nextInt(240) == 0) {
-                List<String> naturalEvents = List.of("observer", "wrong_sign", "footsteps", "footsteps", "footsteps");
+                List<String> naturalEvents = List.of(
+                        "the_observer", "wrong_sign", "footsteps", "footsteps", "footsteps");
                 String selected = naturalEvents.get(server.overworld().random.nextInt(naturalEvents.size()));
                 if (canTrigger(selected, player.getUUID())
                         && EventEffects.trigger(selected, player)) {
@@ -67,10 +68,7 @@ public final class EventManager {
         return serverTick >= readyAt;
     }
 
-    /**
-     * Records a normal trigger only if the definition exists and its
-     * per-player cooldown has elapsed. Returns false when it is rejected.
-     */
+    /** Records a normal trigger only if its definition exists and cooldown elapsed. */
     public boolean trigger(String eventId, ServerPlayer player) {
         EventDefinition definition = EventRegistry.get(eventId).orElse(null);
         if (definition == null || !canTrigger(eventId, player.getUUID())) {
@@ -83,10 +81,7 @@ public final class EventManager {
         return true;
     }
 
-    /**
-     * Test entry point. It bypasses rarity/cooldowns and can optionally avoid
-     * changing persistent event history.
-     */
+    /** Test entry point; bypasses rarity/cooldowns and can avoid persistent history. */
     public boolean forceTrigger(String eventId, ServerPlayer player, boolean recordHistory) {
         EventDefinition definition = EventRegistry.get(eventId).orElse(null);
         if (definition == null) {
