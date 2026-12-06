@@ -6,6 +6,7 @@ import com.beyondthesystem.events.EventDefinition;
 import com.beyondthesystem.events.EventEffects;
 import com.beyondthesystem.events.EventManager;
 import com.beyondthesystem.events.EventRegistry;
+import com.beyondthesystem.events.PhaseFiveEvents;
 import com.beyondthesystem.events.StructureDetector;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.minecraft.commands.Commands;
@@ -124,7 +125,10 @@ public final class TestCommands {
             source.sendFailure(Component.literal(definition.displayName() + " is not an internal test event."));
             return 0;
         }
-        if (!EventEffects.trigger(definition.id(), player)) {
+        boolean created = definition.id().equals("follower")
+                ? PhaseFiveEvents.spawnFollowerForTest(player)
+                : EventEffects.trigger(definition.id(), player);
+        if (!created) {
             source.sendFailure(Component.literal("The event could not be created here. Try a more open area."));
             return 0;
         }
