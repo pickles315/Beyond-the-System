@@ -38,7 +38,7 @@ public final class EventEffects {
 
     public static boolean trigger(String eventId, ServerPlayer player) {
         return switch (eventId) {
-            case "the_observer", "observer" -> spawnObserver(player);
+            case "the_observer", "observer" -> spawnObserver(player, false);
             case "wrong_sign" -> placeWrongSign(player);
             case "footsteps" -> startFootsteps(player);
             case "familiar_structure", "follower" -> PhaseFiveEvents.trigger(eventId, player);
@@ -46,11 +46,19 @@ public final class EventEffects {
         };
     }
 
-    private static boolean spawnObserver(ServerPlayer player) {
+    public static boolean triggerTest(String eventId, ServerPlayer player) {
+        if ("the_observer".equals(eventId) || "observer".equals(eventId)) {
+            return spawnObserver(player, true);
+        }
+        return trigger(eventId, player);
+    }
+
+    private static boolean spawnObserver(ServerPlayer player, boolean testSpawn) {
         ServerLevel level = player.serverLevel();
         Random random = new Random();
         double angle = random.nextDouble() * Math.PI * 2.0;
-        double distance = 42.0 + random.nextDouble() * 28.0;
+        double distance = testSpawn ? 14.0 + random.nextDouble() * 6.0
+                : 42.0 + random.nextDouble() * 28.0;
         int x = (int) Math.floor(player.getX() + Math.cos(angle) * distance);
         int z = (int) Math.floor(player.getZ() + Math.sin(angle) * distance);
         BlockPos ground = level.getHeightmapPos(
