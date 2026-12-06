@@ -6,6 +6,7 @@ import com.beyondthesystem.events.EventDefinition;
 import com.beyondthesystem.events.EventEffects;
 import com.beyondthesystem.events.EventManager;
 import com.beyondthesystem.events.EventRegistry;
+import com.beyondthesystem.events.StructureDetector;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
@@ -64,9 +65,9 @@ public final class TestCommands {
                                                 .executes(context -> externalNotReady(context.getSource(), "Generated text file testing")))))
                         .then(Commands.literal("world")
                                 .then(Commands.literal("detect_house")
-                                        .executes(context -> detectionNotReady(context.getSource(), "House detection")))
+                                        .executes(context -> detectBuild(context.getSource(), true)))
                                 .then(Commands.literal("detect_structure")
-                                        .executes(context -> detectionNotReady(context.getSource(), "Structure recognition")))
+                                        .executes(context -> detectBuild(context.getSource(), false)))
                                 .then(Commands.literal("show_memory")
                                         .executes(context -> showMemory(context.getSource()))))
                         .then(Commands.literal("system")
@@ -103,7 +104,7 @@ public final class TestCommands {
         source.sendSuccess(() -> Component.literal("Rarity weight: " + definition.rarityWeight()), false);
         source.sendSuccess(() -> Component.literal("Cooldown: " + definition.cooldownTicks() + " ticks"), false);
         source.sendSuccess(() -> Component.literal("Description: " + definition.description()), false);
-        source.sendSuccess(() -> Component.literal("Implementation: " + (List.of("the_observer", "wrong_sign", "footsteps").contains(definition.id()) ? "implemented" : "planned for a later phase")), false);
+        source.sendSuccess(() -> Component.literal("Implementation: " + (List.of("the_observer", "wrong_sign", "footsteps", "familiar_structure", "follower").contains(definition.id()) ? "implemented" : "planned for a later phase")), false);
         return 1;
     }
 
@@ -119,8 +120,8 @@ public final class TestCommands {
             return 0;
         }
 
-        if (!List.of("the_observer", "wrong_sign", "footsteps").contains(definition.id())) {
-            source.sendFailure(Component.literal(definition.displayName() + " belongs to a later development phase."));
+        if (!List.of("the_observer", "wrong_sign", "footsteps", "familiar_structure", "follower").contains(definition.id())) {
+            source.sendFailure(Component.literal(definition.displayName() + " is not an internal test event."));
             return 0;
         }
         if (!EventEffects.trigger(definition.id(), player)) {
@@ -146,11 +147,23 @@ public final class TestCommands {
         return 1;
     }
 
-    private static int detectionNotReady(net.minecraft.commands.CommandSourceStack source, String feature) {
-        source.sendSuccess(() -> Component.literal(
-                feature + " is planned for Phase 5. Placement samples are being collected for future detection."
-        ), false);
-        return 1;
+    private static int detectBuild(net.minecraft.commands.CommandSourceStack source, boolean houseOnly) {
+        if (!(source.getEntity() instanceof ServerPlayer player)) {
+            source.sendFailure(Component.literal("Run this command in-game as a player."));
+            return 0;
+        }
+        var build = StructureDetector.detect(player, houseOnly ? 28 : 12);
+        if (build == null || (houseOnly && !build.houseLike())) {
+            source.sendFailure(Component.literal(houseOnly
+                    ? "No house-like player build detected in recorded placement history."
+                    : "No recognizable player-built structure found in recorded placement history."));
+            return 0;
+        }
+        int usable = StructureDetector.countUsableBlocks(player.serverLevel(), build);
+        source.sendSuccess(() -> Component.literal((houseOnly ? "House-like build" : "Player structure")
+                + " detected: " + build.size() + " placed blocks; safe-copy blocks: " + usable
+                + "; dimensions: " + build.width() + " x " + build.height() + " x " + build.depth() + "."), false);
+        return build.size();
     }
 
     private static int showMemory(net.minecraft.commands.CommandSourceStack source) {
