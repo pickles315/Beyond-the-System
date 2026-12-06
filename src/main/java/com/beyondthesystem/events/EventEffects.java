@@ -65,7 +65,7 @@ public final class EventEffects {
         ObserverEntity figure = ModEntities.OBSERVER.get().create(level);
         if (figure == null) return false;
         figure.moveTo(ground.getX()+0.5,ground.getY(),ground.getZ()+0.5,(float)(random.nextDouble()*360.0),0.0F);
-        figure.setNoGravity(true); figure.setInvulnerable(true); figure.setSilent(true); figure.setNoSave(true);
+        figure.setNoGravity(true); figure.setInvulnerable(true); figure.setSilent(true);
         return level.addFreshEntity(figure);
     }
 
