@@ -41,6 +41,7 @@ public final class EventEffects {
             case "the_observer", "observer" -> spawnObserver(player);
             case "wrong_sign" -> placeWrongSign(player);
             case "footsteps" -> startFootsteps(player);
+            case "familiar_structure", "follower" -> PhaseFiveEvents.trigger(eventId, player);
             default -> false;
         };
     }
