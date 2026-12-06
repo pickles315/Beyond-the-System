@@ -68,21 +68,48 @@ public final class PhaseFiveEvents {
         return false;
     }
     public static boolean spawnFollower(ServerPlayer player) {
+        return spawnFollower(player, false);
+    }
+
+    public static boolean spawnFollowerForTest(ServerPlayer player) {
+        return spawnFollower(player, true);
+    }
+
+    private static boolean spawnFollower(ServerPlayer player, boolean allowNearbyLoadedChunks) {
         ServerLevel level=player.serverLevel();
-        List<String> visited=WorldMemory.get(level).getVisitedChunkKeys(player.getUUID(),level.dimension().location().toString());
-        if(visited.isEmpty()) return false;
+        List<String> visited=WorldMemory.get(level).getVisitedChunkKeys(
+                player.getUUID(),level.dimension().location().toString());
         Random random=new Random();
-        for(int attempt=0;attempt<48;attempt++) {
-            String[] parts=visited.get(random.nextInt(visited.size())).split("\\|");
+        List<int[]> candidates=new ArrayList<>();
+        for(String key:visited) {
+            String[] parts=key.split("\\\\|");
             if(parts.length!=4) continue;
-            int cx,cz;
-            try { cx=Integer.parseInt(parts[2]); cz=Integer.parseInt(parts[3]); }
-            catch(NumberFormatException ignored) { continue; }
-            int x=(cx<<4)+8+random.nextInt(7)-3,z=(cz<<4)+8+random.nextInt(7)-3;
+            try {
+                int cx=Integer.parseInt(parts[2]),cz=Integer.parseInt(parts[3]);
+                BlockPos center=new BlockPos((cx<<4)+8,player.blockPosition().getY(),(cz<<4)+8);
+                if(level.hasChunkAt(center)) candidates.add(new int[]{cx,cz});
+            } catch(NumberFormatException ignored) {}
+        }
+
+        if(allowNearbyLoadedChunks) {
+            int playerChunkX=player.chunkPosition().x, playerChunkZ=player.chunkPosition().z;
+            for(int cx=playerChunkX-4;cx<=playerChunkX+4;cx++) {
+                for(int cz=playerChunkZ-4;cz<=playerChunkZ+4;cz++) {
+                    BlockPos center=new BlockPos((cx<<4)+8,player.blockPosition().getY(),(cz<<4)+8);
+                    if(level.hasChunkAt(center)) candidates.add(new int[]{cx,cz});
+                }
+            }
+        }
+        if(candidates.isEmpty()) return false;
+
+        for(int attempt=0;attempt<160;attempt++) {
+            int[] chunk=candidates.get(random.nextInt(candidates.size()));
+            int x=(chunk[0]<<4)+random.nextInt(16),z=(chunk[1]<<4)+random.nextInt(16);
             BlockPos ground=level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                     new BlockPos(x,player.blockPosition().getY(),z));
             double distance=ground.distSqr(player.blockPosition());
-            if(!level.hasChunkAt(ground)||distance<28.0*28.0||distance>76.0*76.0
+            double minDistance=allowNearbyLoadedChunks?20.0:28.0;
+            if(!level.hasChunkAt(ground)||distance<minDistance*minDistance||distance>76.0*76.0
                     ||!level.getBlockState(ground).isAir()||!level.getBlockState(ground.below()).isSolid()) continue;
             ObserverEntity follower=ModEntities.OBSERVER.get().create(level);
             if(follower==null) return false;
