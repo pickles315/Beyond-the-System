@@ -119,7 +119,7 @@ public final class TestCommands {
             return 0;
         }
 
-        boolean accepted = EventManager.get(player.server).forceTrigger(definition.id(), player, false);
+        boolean accepted = EventManager.get(player.serverLevel().getServer()).forceTrigger(definition.id(), player, false);
         if (!accepted) {
             source.sendFailure(Component.literal("The event could not be test-triggered."));
             return 0;
