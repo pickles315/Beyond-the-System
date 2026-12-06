@@ -127,7 +127,7 @@ public final class TestCommands {
         }
         boolean created = definition.id().equals("follower")
                 ? PhaseFiveEvents.spawnFollowerForTest(player)
-                : EventEffects.trigger(definition.id(), player);
+                : EventEffects.triggerTest(definition.id(), player);
         if (!created) {
             source.sendFailure(Component.literal("The event could not be created here. Try a more open area."));
             return 0;
