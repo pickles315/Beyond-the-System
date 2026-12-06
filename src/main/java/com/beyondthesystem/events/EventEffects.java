@@ -152,11 +152,11 @@ public final class EventEffects {
         Random random = new Random();
         boolean continueAfterStop = random.nextBoolean();
         FOOTSTEPS.put(player.getUUID(), new FootstepSequence(
-                5 + random.nextInt(5),
+                1 + random.nextInt(6),
                 continueAfterStop,
                 30 + random.nextInt(61)
         ));
-        playFootstepBehind(player, random);
+        playFootstepBehind(player, random, 0);
         return true;
     }
 
@@ -182,9 +182,10 @@ public final class EventEffects {
 
             sequence.ticksUntilNext--;
             if (sequence.ticksUntilNext <= 0) {
-                playFootstepBehind(player, new Random());
+                playFootstepBehind(player, new Random(), sequence.stepIndex);
+                sequence.stepIndex++;
                 sequence.stepsRemaining--;
-                sequence.ticksUntilNext = 7 + new Random().nextInt(7);
+                sequence.ticksUntilNext = 9 + new Random().nextInt(5);
             }
             if (sequence.stepsRemaining <= 0) {
                 iterator.remove();
@@ -192,16 +193,30 @@ public final class EventEffects {
         }
     }
 
-    private static void playFootstepBehind(ServerPlayer player, Random random) {
+    private static void playFootstepBehind(ServerPlayer player, Random random, int stepIndex) {
         ServerLevel level = player.serverLevel();
-        Vec3 behind = player.position().subtract(player.getLookAngle().scale(3.5));
-        BlockPos soundPos = BlockPos.containing(behind).offset(
-                random.nextInt(3) - 1, 0, random.nextInt(3) - 1);
-        if (level.hasChunkAt(soundPos)) {
-            level.playSound(null, soundPos, SoundEvents.STONE_STEP, SoundSource.BLOCKS,
-                    0.55F + random.nextFloat() * 0.2F,
-                    0.72F + random.nextFloat() * 0.38F);
+        Vec3 forward = player.getLookAngle().multiply(1.0, 0.0, 1.0);
+        if (forward.lengthSqr() < 1.0E-4) {
+            forward = new Vec3(0.0, 0.0, 1.0);
+        } else {
+            forward = forward.normalize();
         }
+        Vec3 sideways = new Vec3(-forward.z, 0.0, forward.x);
+        double sideStep = (stepIndex % 2 == 0 ? -0.18 : 0.18)
+                + (random.nextDouble() - 0.5) * 0.08;
+        Vec3 soundPosition = player.position()
+                .subtract(forward.scale(3.25 + stepIndex * 0.12))
+                .add(sideways.scale(sideStep));
+        BlockPos soundPos = BlockPos.containing(soundPosition);
+        if (!level.hasChunkAt(soundPos)) {
+            return;
+        }
+
+        BlockPos underPlayer = player.blockPosition().below();
+        var surfaceState = level.getBlockState(underPlayer);
+        var soundType = surfaceState.getSoundType();
+        level.playSound(null, soundPos, soundType.getStepSound(), SoundSource.BLOCKS,
+                soundType.getVolume(), soundType.getPitch() * (0.94F + random.nextFloat() * 0.12F));
     }
 
     private static final class FootstepSequence {
@@ -209,6 +224,7 @@ public final class EventEffects {
         private int stepsRemaining;
         private final boolean continueAfterStop;
         private int stopTicksRemaining;
+        private int stepIndex;
 
         private FootstepSequence(int stepsRemaining, boolean continueAfterStop, int stopTicksRemaining) {
             this.stepsRemaining = stepsRemaining;
