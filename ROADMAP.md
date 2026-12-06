@@ -37,7 +37,7 @@ Event conditions, cooldowns, event history, session memory, multiplayer handling
 2. **Core Systems:** event manager/registration, cooldowns, event history, world memory, initial world awareness.
 3. **Testing System:** `/test`, event listing, internal/external event tests, world detection, memory/cooldown debugging.
 4. **Initial Events:** Observer, Wrong Sign, Footsteps, rarity and behavior testing. (Implementation complete; build and in-game verification tracked in PHASE_4_PROGRESS.md.)
-5. **Advanced Events:** Familiar Structure, Follower, house detection, expanded world awareness.
+5. **Advanced Events:** Familiar Structure, Follower, house detection, expanded world awareness. (Implementation tracked in PHASE_5_PROGRESS.md.)
 6. **External Integration:** dedicated Desktop folder, generated files, Safe IP, optional consent-based Real IP, single-player restriction, controls, cleanup.
 7. **Expansion:** additional events, entity behavior, fourth-wall interactions, memory, and world awareness.
 
