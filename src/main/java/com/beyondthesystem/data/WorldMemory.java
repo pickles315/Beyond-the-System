@@ -111,6 +111,11 @@ public final class WorldMemory extends SavedData {
         return visitedChunks.size();
     }
 
+    public List<String> getVisitedChunkKeys(UUID playerId, String dimension) {
+        String prefix = playerId + "|" + dimension + "|";
+        return visitedChunks.stream().filter(key -> key.startsWith(prefix)).toList();
+    }
+
     public int getEventHistorySize() {
         return eventHistory.size();
     }
