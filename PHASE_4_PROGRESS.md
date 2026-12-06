@@ -1,7 +1,7 @@
 # Phase 4 — Initial Events
 
 ## Status
-Implementation is committed. Automated build verification is pending; in-game behavior still needs to be tested in Minecraft 1.21.1 with NeoForge.
+Implementation is committed and the GitHub Actions Java 21 build passed for commit dbadf6bfbc4c8a94ac3ecb5b6986d44f20939343. In-game behavior still needs to be tested in Minecraft 1.21.1 with NeoForge.
 
 ## Implemented
 - The Observer (the_observer): spawns a motionless, dark, armor-stand-based silhouette about 42–70 blocks away. It is invulnerable, silent, does not attack, and expires after 60 seconds. Looking directly at it removes it and creates a visual-only lightning strike, avoiding lightning damage and fire.
@@ -17,7 +17,7 @@ Implementation is committed. Automated build verification is pending; in-game be
 - Desktop file generation, IP lookup, and external integrations.
 
 ## Verification still required
-1. GitHub Actions ./gradlew build must pass.
+1. GitHub Actions ./gradlew build: PASSED (run 47691156396).
 2. Load the JAR in a Minecraft 1.21.1 NeoForge client.
 3. Test /test event internal the_observer, /test event internal wrong_sign, and /test event internal footsteps.
 4. Confirm Observer appearance/disappearance, sign placement and username, and footsteps timing in-game.
