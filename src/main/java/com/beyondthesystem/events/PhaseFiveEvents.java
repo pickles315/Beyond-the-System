@@ -87,7 +87,7 @@ public final class PhaseFiveEvents {
             ObserverEntity follower=ModEntities.OBSERVER.get().create(level);
             if(follower==null) return false;
             follower.moveTo(ground.getX()+0.5,ground.getY(),ground.getZ()+0.5,(float)(random.nextDouble()*360.0),0.0F);
-            follower.setNoGravity(true); follower.setInvulnerable(true); follower.setSilent(true); follower.setNoSave(true);
+            follower.setNoGravity(true); follower.setInvulnerable(true); follower.setSilent(true);
             var direction=follower.position().add(0,1,0).subtract(player.getEyePosition()).normalize();
             if(player.hasLineOfSight(follower)&&player.getLookAngle().dot(direction)>0.35) {
                 follower.discard(); continue;
