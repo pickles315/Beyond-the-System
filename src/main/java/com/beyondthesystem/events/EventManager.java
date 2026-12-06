@@ -8,6 +8,7 @@ import net.minecraft.server.level.ServerPlayer;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.List;
 import java.util.UUID;
 import java.util.WeakHashMap;
 
@@ -33,6 +34,7 @@ public final class EventManager {
 
     public void tick(MinecraftServer server) {
         serverTick++;
+        EventEffects.tickObservers(server);
         WorldMemory memory = WorldMemory.get(server);
 
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
@@ -40,6 +42,17 @@ public final class EventManager {
 
             if (player.tickCount % 200 == 0) {
                 memory.recordVisitedChunk(player);
+            }
+
+            if (player.tickCount % 1200 == 0
+                    && player.gameMode.getGameModeForPlayer() == net.minecraft.world.level.GameType.SURVIVAL
+                    && server.overworld().random.nextInt(240) == 0) {
+                List<String> naturalEvents = List.of("observer", "wrong_sign", "footsteps", "footsteps", "footsteps");
+                String selected = naturalEvents.get(server.overworld().random.nextInt(naturalEvents.size()));
+                if (canTrigger(selected, player.getUUID())
+                        && EventEffects.trigger(selected, player)) {
+                    trigger(selected, player);
+                }
             }
         }
     }
