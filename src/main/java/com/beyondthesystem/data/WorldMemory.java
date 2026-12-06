@@ -78,9 +78,7 @@ public final class WorldMemory extends SavedData {
     public void addPlaytimeTick(UUID playerId) {
         String key = playerId.toString();
         playerPlaytimeTicks.merge(key, 1L, Long::sum);
-        if ((playerPlaytimeTicks.get(key) % 1200L) == 0L) {
-            setDirty();
-        }
+        setDirty();
     }
 
     public long getPlaytimeTicks(UUID playerId) {
