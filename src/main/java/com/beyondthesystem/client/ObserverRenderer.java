@@ -14,6 +14,7 @@ public final class ObserverRenderer extends EntityRenderer<ObserverEntity> {
     public ObserverRenderer(EntityRendererProvider.Context context) { super(context); model=new ObserverModel(context.bakeLayer(ObserverModel.LAYER)); shadowRadius=0.0F; }
     @Override public void render(ObserverEntity entity,float yaw,float partialTick,PoseStack poseStack,MultiBufferSource buffer,int packedLight) {
         poseStack.pushPose();
+        poseStack.translate(0.0, 1.5, 0.0);
         VertexConsumer consumer=buffer.getBuffer(RenderType.entityCutoutNoCull(getTextureLocation(entity)));
         model.setupAnim(entity,0,0,entity.tickCount+partialTick,0,0);
         model.renderToBuffer(poseStack,consumer,packedLight,OverlayTexture.NO_OVERLAY,0xFFFFFFFF);
