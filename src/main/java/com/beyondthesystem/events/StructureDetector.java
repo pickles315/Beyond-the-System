@@ -35,7 +35,7 @@ public final class StructureDetector {
         }
         if (unique.size()<minimumBlocks) return null;
         List<BlockPos> remaining=new ArrayList<>(unique);
-        remaining.sort(Comparator.comparingInt(BlockPos::getX).thenComparingInt(BlockPos::getZ).thenComparingInt(BlockPos::getY));
+        remaining.sort(Comparator.<BlockPos>comparingInt(pos -> pos.getX()).thenComparingInt(pos -> pos.getZ()).thenComparingInt(pos -> pos.getY()));
         Build best=null;
         while (!remaining.isEmpty()) {
             BlockPos seed=remaining.remove(remaining.size()-1);
