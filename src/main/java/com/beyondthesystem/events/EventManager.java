@@ -47,7 +47,8 @@ public final class EventManager {
             if (player.tickCount % 1200 == 0
                     && player.gameMode.getGameModeForPlayer() == net.minecraft.world.level.GameType.SURVIVAL
                     && server.overworld().random.nextInt(240) == 0) {
-                List<String> naturalEvents = List.of("the_observer", "wrong_sign", "footsteps", "footsteps", "footsteps");
+                List<String> naturalEvents = List.of("the_observer", "wrong_sign", "footsteps", "footsteps", "footsteps",
+                        "familiar_structure", "follower");
                 String selected = naturalEvents.get(server.overworld().random.nextInt(naturalEvents.size()));
                 if (canTrigger(selected, player.getUUID())
                         && EventEffects.trigger(selected, player)) {
