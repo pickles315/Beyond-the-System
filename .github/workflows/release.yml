@@ -1,6 +1,12 @@
 name: Release
 
 on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Release version (without the leading v, for example 0.5.0)
+        required: true
+        type: string
   push:
     tags:
       - 'v*'
@@ -22,13 +28,29 @@ jobs:
           java-version: '21'
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
-      - name: Build version from tag
-        run: ./gradlew build -Pmod_version="${GITHUB_REF_NAME#v}"
+      - name: Resolve release version
+        id: version
+        shell: bash
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+            VERSION="${{ inputs.version }}"
+            TAG="v$VERSION"
+          else
+            TAG="$GITHUB_REF_NAME"
+            VERSION="${TAG#v}"
+          fi
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.-][A-Za-z0-9.-]+)?$ ]]; then
+            echo "Invalid version: $VERSION"
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+      - name: Build release JAR
+        run: ./gradlew build -Pmod_version="${{ steps.version.outputs.version }}"
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          VERSION="${GITHUB_REF_NAME#v}"
-          gh release create "$GITHUB_REF_NAME" build/libs/*.jar \
-            --title "Beyond the System $VERSION" \
+          gh release create "${{ steps.version.outputs.tag }}" build/libs/*.jar \
+            --title "Beyond the System ${{ steps.version.outputs.version }}" \
             --generate-notes
