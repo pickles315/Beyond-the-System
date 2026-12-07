@@ -5,10 +5,9 @@ A living roadmap for a slow-burn psychological horror mod for Minecraft Java Edi
 ## Current project status
 
 - **Phases 1–5:** Core implementation is in the repository.
-- **Phase 6:** Next development phase — desktop integration, IP modes, and configuration.
+- **Current scope:** The roadmap currently ends at Phase 5. There are no scheduled Phase 6 or later features.
 - **Scope:** The current project is single-player only. Multiplayer support is not part of the roadmap.
 - **Verification:** GitHub CI confirms compilation for successful workflow runs. In-game behavior still needs systematic testing in a real Minecraft 1.21.1 NeoForge client.
-- **Latest known main commit before this roadmap update:** `d5e7f12378286610e4695fcf2041873d93d3062e`.
 
 A phase being implemented does not automatically mean every gameplay edge case has been verified. See each phase's progress file for limitations and test checklists.
 
@@ -39,9 +38,9 @@ Operator-only `/test` command tree (permission level 2):
 
 - `/test event list` and `/test event info <event>`.
 - `/test event internal <event>` for event testing.
-- `/test event external desktop_file|connection_log|corrupted_file` placeholders for Phase 6.
 - `/test world detect_house`, `detect_structure`, and `show_memory`.
 - `/test system show_events`, `reset_memory`, and `clear_cooldowns`.
+- External test-command placeholders are not part of the current roadmap and are not an active development target.
 - Test triggers bypass normal cooldowns and do not add to event history.
 - Memory reset affects only the mod's own saved data, not Minecraft builds or unrelated files.
 
@@ -73,62 +72,9 @@ Operator-only `/test` command tree (permission level 2):
 - Structure copying is deliberately conservative and has size and destination checks.
 - A recent fix corrected parsing of saved visited-chunk keys for the Follower. Verify this behavior in-game after building the latest commit.
 
-## Phase 6 — External Integration and Configuration
+## Current development focus
 
-**Status: Next — not implemented yet**
-
-This phase adds optional desktop and IP interactions, controlled through a simple configuration system. The mod remains single-player only.
-
-### Desktop integration
-
-- Use the player's actual **Desktop** directly; do not create a dedicated subfolder.
-- Generate occasional mod-related files directly on the Desktop, such as `hello.txt`, `connection.log`, `DO_NOT_OPEN.txt`, messages, coordinates, and event references.
-- Desktop file generation must be independently switchable in the configuration.
-- Only create, read, or modify files that the mod itself owns and can identify. Never overwrite, inspect, alter, or delete unrelated Desktop files.
-- Never silently delete generated files or automatically open files or programs.
-- If a cleanup option is added, it must be explicit and limited strictly to files created by this mod.
-- Handle missing Desktop paths and permission failures safely. Do not put private information, including a real IP address, in generated files.
-
-### IP modes and privacy
-
-- **Safe IP is the default.** Use a fictional documentation-range address, generated per world and persisted in world data so it remains consistent.
-- Keep the optional **Real IP lookup** feature. It is off by default and must require explicit player consent after clearly explaining that an external lookup service receives the player's public IP.
-- Real IP lookup is for the single-player experience only. There is no multiplayer implementation.
-- Never persist, log, write to files, display to other players, or send a real IP to a Minecraft server.
-- If lookup fails, fall back to the world's Safe IP value.
-- The player must be able to switch back to Safe IP at any time. Do not make network requests merely because a world is opened; explicit opt-in is required first.
-
-### Configuration
-
-Provide a simple configuration interface or file for optional features, including:
-
-- Desktop file generation: on/off.
-- Safe IP mode: on/off.
-- Real IP lookup: on/off, with explicit consent required before it can be enabled.
-- Debug mode: on/off.
-- Event frequency: configurable within sensible limits.
-
-Safe IP and Real IP modes must be mutually exclusive. Safe IP should be selected by default; enabling Real IP requires the consent flow, and switching Safe IP back on disables Real IP.
-
-Not every system should be configurable. Essential systems that other features depend on must remain enabled and operational. Examples include event memory, world awareness/data tracking required by events, the event registry, and the event manager/scheduler. Only genuinely optional features should receive on/off settings.
-
-### Testing
-
-- Implement the existing external test commands only after safe Desktop file ownership and cleanup boundaries are in place.
-- Test Desktop file generation, repeated generation, missing Desktop paths, permission failures, and cleanup boundaries.
-- Test Safe IP persistence per world, Real IP consent, lookup failures, switching back to Safe IP, and ensuring real IP values never enter logs or files.
-- Test that disabling Desktop generation prevents all mod-created Desktop file activity.
-- External features must fail safely without affecting Minecraft worlds or unrelated user data.
-
-## Phase 7 — Expansion
-
-**Status: Planned**
-
-- Additional rare events and more nuanced entity behavior.
-- Expanded event memory and world awareness.
-- Fourth-wall interactions that remain transparent, configurable, and safe.
-- More contextual event chains and long-term world responses.
-- Performance, accessibility, and compatibility improvements for the single-player experience.
+With Phases 1–5 implemented, the next work should focus on testing, debugging, balancing, and improving the systems and events already in the mod. New numbered phases can be planned later if the project needs them; no Phase 6 or later scope is currently approved.
 
 ## Shared technical and design requirements
 
@@ -139,7 +85,6 @@ Not every system should be configurable. Essential systems that other features d
 - Never destroy or overwrite player builds as an event effect.
 - Keep debug output useful without exposing private information.
 - Bound stored data and avoid expensive full-world scans.
-- External interactions must be transparent, optional where appropriate, and restricted to mod-owned files or data.
 - Test commands should bypass rarity/cooldowns without changing normal history unless explicitly requested.
 
 ## Verification checklist
