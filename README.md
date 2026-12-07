@@ -21,34 +21,32 @@ Requirements:
 Build the mod:
 
 ```powershell
-.gradlew.bat build
+./gradlew.bat build
 ```
 
 Run the Minecraft client development environment:
 
 ```powershell
-.gradlew.bat runClient
+./gradlew.bat runClient
 ```
 
 The built mod JAR will be in `build/libs/`.
 
-## Roadmap
+## Roadmap and current status
 
-See [ROADMAP.md](ROADMAP.md) for the project plan and design requirements.
+See [ROADMAP.md](ROADMAP.md) for the living development roadmap and [PHASE_5_PROGRESS.md](PHASE_5_PROGRESS.md) for current advanced-event implementation details.
 
-## Project status
-
-Phase 1 — Project Setup.
+Phases 1–5 have implementation in the repository. Phase 6 (external integration) is next. CI builds verify compilation; in-game testing is still required before behavior is considered fully verified.
 
 ## Automated builds and releases
 
 Every push to `main` and every pull request targeting `main` runs the build workflow. The compiled JAR is uploaded as a workflow artifact.
 
-To publish a versioned GitHub Release, create and push a version tag, for example:
+The main-branch release workflow also publishes an automatic prerelease for each push. These are development/test builds, not stable releases.
+
+For a manually versioned release, create and push a version tag only when intentionally preparing that release:
 
 ```powershell
 git tag v0.1.0
 git push origin v0.1.0
 ```
-
-The release workflow builds using the tag as the mod version and attaches the resulting JAR to the GitHub Release.
