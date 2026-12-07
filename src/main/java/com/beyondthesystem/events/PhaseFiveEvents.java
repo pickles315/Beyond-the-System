@@ -82,7 +82,7 @@ public final class PhaseFiveEvents {
         Random random=new Random();
         List<int[]> candidates=new ArrayList<>();
         for(String key:visited) {
-            String[] parts=key.split("\\\\|");
+            String[] parts=key.split("\\|");
             if(parts.length!=4) continue;
             try {
                 int cx=Integer.parseInt(parts[2]),cz=Integer.parseInt(parts[3]);
