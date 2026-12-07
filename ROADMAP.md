@@ -1,44 +1,136 @@
 # Beyond the System — Development Roadmap
 
-This is a living roadmap. The project is a slow-burn psychological horror mod for Minecraft Java 1.21.1 using NeoForge and Java 21. The world should feel as though it watches, remembers, and occasionally interacts with the player. Long stretches of normal gameplay are intentional; events should be uncommon, context-aware, and capable of remembering earlier encounters.
+A living roadmap for a slow-burn psychological horror mod for Minecraft Java Edition 1.21.1, built with NeoForge and Java 21. The world should feel as though it watches, remembers, and occasionally interacts with the player. Long stretches of normal gameplay are intentional; encounters should be uncommon, context-aware, and capable of remembering earlier events.
 
-## Core systems
-- Event memory: record past events, locations, messages, visits, playtime, and entity interactions.
-- World awareness: recognize player-built structures, possible houses, frequently visited places, and player-placed blocks. House detection uses approximate heuristics.
-- Unexplained events: preserve mystery; not every event needs an explanation.
+## Current project status
 
-## Selected events
-- **Event 23 — The Observer** (`the_observer`): a featureless black, classic wide-arm player model that watches from roughly 40–70 blocks away, remains still, does not attack, and vanishes in a harmless, terrain-safe lightning effect when directly looked at. A rare house encounter may place it 5–15 blocks outside a detected house, never inside.
-- **Event 25 — The Wrong Sign**: a sign appears unexpectedly and contains the player's Minecraft username.
-- **Event 26 — The Familiar Structure**: very rarely duplicates a recognized player build elsewhere. The original must never be destroyed; the duplicate is independent. Any nearby movement effect must not genuinely disrupt player controls or multiplayer movement.
-- **Event 27 — The Footsteps**: footsteps play behind the player, sometimes stopping with them and sometimes continuing briefly; no visible entity is required.
-- **Event 48 — The Follower**: a rarer Observer-like appearance in previously visited locations, sometimes outside the player's view, with subtle behavior.
+- **Phases 1–5:** Core implementation is in the repository.
+- **Phase 6:** Next development phase — external integration and privacy controls.
+- **Verification:** GitHub CI confirms compilation for successful workflow runs. In-game behavior still needs systematic testing in a real Minecraft 1.21.1 NeoForge client and dedicated server where applicable.
+- **Latest known main commit before this roadmap update:** `d5e7f12378286610e4695fcf2041873d93d3062e`.
 
-## IP system and privacy
-- Safe IP is the default: one fictional documentation-range address per world, saved in world data and reused consistently. It requires no external lookup.
-- Optional Real IP mode is disabled by default and requires explicit confirmation that an external lookup service receives the public IP. It is single-player only. Never persist, log, write to files, show to other players, or transmit the real IP to multiplayer servers. If lookup fails, fall back to Safe IP.
+A phase being implemented does not automatically mean every gameplay edge case has been verified. See each phase's progress file for limitations and test checklists.
 
-## Desktop integration and safety
-- External event files go only in a dedicated folder on the player's Desktop.
-- Only create or modify files inside that folder. Never alter unrelated files, silently delete unrelated files, or automatically open programs.
-- Generated files must be identifiable, inspectable, removable, and cleanable through a dedicated cleanup option.
-- Never include a real IP in generated files.
+## Phase 1 — Project Setup
 
-## Testing and configuration
-- Expandable `/test` commands for event listing/info/triggering, external file tests, house/structure detection, memory inspection/reset, event history, and cooldown management.
-- Tests bypass normal rarity/cooldowns and should not change normal event history unless explicitly requested.
-- Eventually provide minimal player controls for event frequency, event toggles, external interactions, Desktop generation, Safe/Real IP, debugging, and multiplayer behavior.
+**Status: Implemented**
 
-## Technical requirements
-Event conditions, cooldowns, event history, session memory, multiplayer handling, debug logging (without real IP), resource cleanup, and event prevention must be designed as shared systems.
+- Minecraft Java Edition 1.21.1, NeoForge, and Java 21.
+- Gradle project and wrapper.
+- Mod entry point, metadata, and initial source structure.
+- GitHub repository and automated build workflow.
 
-## Development phases
-1. **Project Setup:** NeoForge 1.21.1 project, Java 21, Gradle, GitHub, initial project structure.
-2. **Core Systems:** event manager/registration, cooldowns, event history, world memory, initial world awareness.
-3. **Testing System:** `/test`, event listing, internal/external event tests, world detection, memory/cooldown debugging.
-4. **Initial Events:** Observer, Wrong Sign, Footsteps, rarity and behavior testing. (Implementation complete; build and in-game verification tracked in PHASE_4_PROGRESS.md.)
-5. **Advanced Events:** Familiar Structure, Follower, house detection, expanded world awareness. (Implementation tracked in PHASE_5_PROGRESS.md.)
-6. **External Integration:** dedicated Desktop folder, generated files, Safe IP, optional consent-based Real IP, single-player restriction, controls, cleanup.
-7. **Expansion:** additional events, entity behavior, fourth-wall interactions, memory, and world awareness.
+## Phase 2 — Core Systems
 
-The roadmap is intentionally expandable. New ideas can be introduced at any stage, and existing features can be redesigned as development progresses.
+**Status: Implemented**
+
+- Central event definitions and registry.
+- Server-side event manager and per-player cooldown tracking.
+- Persistent world memory using Minecraft SavedData.
+- Event history, player playtime, visited-chunk records, and bounded player block-placement samples.
+- Server-side tracking of player block placements and chunk visits.
+
+## Phase 3 — Testing and Debugging System
+
+**Status: Implemented; in-game verification recommended**
+
+Operator-only `/test` command tree (permission level 2):
+
+- `/test event list` and `/test event info <event>`.
+- `/test event internal <event>` for event testing.
+- `/test event external desktop_file|connection_log|corrupted_file` placeholders for Phase 6.
+- `/test world detect_house`, `detect_structure`, and `show_memory`.
+- `/test system show_events`, `reset_memory`, and `clear_cooldowns`.
+- Test triggers bypass normal cooldowns and do not add to event history.
+- Memory reset affects only the mod's own saved data, not Minecraft builds or unrelated files.
+
+## Phase 4 — Initial Events
+
+**Status: Implemented; in-game verification recommended**
+
+- **The Observer:** distant, still, non-aggressive figure; disappears when noticed with a visual-only lightning effect; expires automatically.
+- **The Wrong Sign:** attempts to place an oak sign with the triggering player's username without replacing existing terrain.
+- **The Footsteps:** positional, unseen footsteps with varied timing and behavior when the player stops.
+- Natural encounters are Survival-only, uncommon, weighted toward footsteps, and use per-player event cooldowns.
+- Successful natural encounters are recorded in world memory.
+
+## Phase 5 — Advanced Events and World Awareness
+
+**Status: Implemented; in-game verification recommended**
+
+- Player-built structure recognition based on recorded player placements, grouped into nearby clusters.
+- Approximate house-like detection based on placement count and dimensions.
+- **The Familiar Structure:** creates a separate, bounded copy of a recognized build at a candidate location. The original is not intentionally modified. Only safe solid-rendering blocks are copied; block entities, fluids, and unsupported decorative blocks are excluded.
+- **The Follower:** uses a previously visited chunk belonging to the player and tries to appear outside the player's immediate view.
+- Natural event selection includes both advanced events at low weight.
+- Test commands: `/test event internal familiar_structure` and `/test event internal follower`.
+
+### Phase 5 limitations to keep visible
+
+- The structure detector only knows about blocks placed while the mod was installed and recording placement events; it does not scan all historical builds.
+- House detection is heuristic, not a true architectural understanding.
+- Structure copying is deliberately conservative and has size and destination checks.
+- A recent fix corrected parsing of saved visited-chunk keys for the Follower. Verify this behavior in-game after building the latest commit.
+
+## Phase 6 — External Integration
+
+**Status: Next — not implemented yet**
+
+This phase adds external interactions. These features must remain transparent, opt-in where appropriate, and restricted to the mod's dedicated folder.
+
+### Desktop folder and generated files
+- Create a dedicated folder on the player's Desktop, with a clear mod-specific name.
+- Generate occasional text files, logs, messages, coordinates, and event references.
+- Keep all writes inside that dedicated folder. Never inspect, alter, or delete unrelated user files.
+- Never silently delete files or automatically open programs.
+- Provide an explicit cleanup option that only removes files created by this mod.
+- Make generated content identifiable and inspectable; avoid placing private information in it.
+
+### IP modes and privacy
+- **Safe IP is the default:** use a fictional documentation-range address, generated per world and persisted in world data so it remains consistent.
+- **Real IP mode is optional and off by default.** Before enabling it, explain that an external lookup service receives the user's public IP and require explicit confirmation.
+- Restrict Real IP lookup to single-player. Do not run it in multiplayer.
+- Never persist, log, write to files, display to other players, or send a real IP to a Minecraft server.
+- If lookup fails, use the Safe IP value. Allow the user to switch back to Safe IP at any time.
+- Do not make network requests merely because a world is opened; the user must opt in first.
+
+### Controls and testing
+- Add minimal configuration for external interactions, Desktop file generation, Safe/Real IP mode, and debugging.
+- Implement the existing external test commands only after safe file boundaries and cleanup are in place.
+- Test missing Desktop paths, permission failures, repeated file generation, cleanup boundaries, lookup failures, multiplayer restrictions, and opt-out behavior.
+- External features should fail safely without affecting Minecraft worlds or unrelated user data.
+
+## Phase 7 — Expansion
+
+**Status: Planned**
+
+- Additional rare events and more nuanced entity behavior.
+- Expanded event memory and world awareness.
+- Fourth-wall interactions that remain transparent, configurable, and safe.
+- More contextual event chains and long-term world responses.
+- Performance, accessibility, multiplayer, and compatibility improvements.
+
+## Shared technical and design requirements
+
+- Preserve the slow-burn pacing: ordinary gameplay should remain the norm.
+- Keep event conditions, cooldowns, event history, and multiplayer behavior centralized.
+- Avoid damaging or destructive event effects. The Observer and Follower are non-aggressive.
+- Never destroy or overwrite player builds as an event effect.
+- Keep debug output useful without exposing private information.
+- Bound stored data and avoid expensive full-world scans.
+- External interactions must be transparent, limited to the mod-owned folder, and privacy-safe.
+- Test commands should bypass rarity/cooldowns without changing normal history unless explicitly requested.
+
+## Verification checklist
+
+Before calling the early phases fully gameplay-verified:
+
+1. Build and launch the mod in Minecraft 1.21.1 with the intended NeoForge version.
+2. Run every internal event test command and confirm the visible/audio effect.
+3. Confirm test triggers do not change normal cooldowns or event history.
+4. Confirm natural events are rare, Survival-only, and do not spam.
+5. Build a structure after installing the mod; test detection and the Familiar Structure copy.
+6. Visit multiple chunks; test the Follower's previous-visit selection.
+7. Test a multiplayer world for unwanted cross-player effects and verify all non-consensual external features remain disabled.
+
+The roadmap can expand as development continues. Features should be marked implemented only when code exists, and verified only after the relevant in-game tests pass.
